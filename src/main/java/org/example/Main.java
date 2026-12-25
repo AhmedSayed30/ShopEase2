@@ -59,7 +59,7 @@ public class Main {
 
     }
 
-    private void addProductToOrder(String oId, String pId, int quantity) {
+    private void addProductToOrder(String orId, String pId, int quantity) {
         try {
             var p = store.findProduct(pId);
             var o = store.findOrder(oId).addItem(p,quantity);
