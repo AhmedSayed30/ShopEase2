@@ -62,7 +62,7 @@ public class Main {
     private void addProductToOrder(String orId, String pId, int quantity) {
         try {
             var p = store.findProduct(pId);
-            var o = store.findOrder(oId).addItem(p,quantity);
+            var o = store.findOrder(orId).addItem(p,quantity);
             System.out.println(p.toString() + " addition quantity: " + quantity + " total quantity: " + o.getQuantity() + " total: " + o.getTotal());
         } catch (Exception e) {
             System.out.println(e.getMessage());
