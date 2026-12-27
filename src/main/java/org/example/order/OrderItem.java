@@ -36,6 +36,6 @@ public class OrderItem {
         if (extra + quantity > 50){
             throw new IllegalArgumentException("out of range");
         }
-        quantity = quantity +extra;
+        quantity = quantity + extra;
     }
 }

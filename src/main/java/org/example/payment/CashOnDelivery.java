@@ -13,7 +13,12 @@ public class CashOnDelivery implements PaymentMethod {
 
     @Override
     public boolean pay(double amount) {
-        return amount < 5000;
+        if (amount > 5000){
+            throw new IllegalArgumentException("out of cash limit");
+        }else {
+            return true;
+        }
+
 
     }
 }

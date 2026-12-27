@@ -14,7 +14,7 @@ public class CardPayment implements PaymentMethod{
         }
         this.cardHolderName = cardHolderName;
         this.cardNumber = cardNumber;
-        if (availableLimit < 1){
+        if (availableLimit < 0){
             throw new IllegalArgumentException("low limit");
         }
         this.availableLimit = availableLimit;
@@ -22,7 +22,7 @@ public class CardPayment implements PaymentMethod{
 
     @Override
     public String getName() {
-        return "Card ending " + cardNumber.substring(cardHolderName.length() - 4);
+        return "Card ending " + cardNumber.substring(cardNumber.length() - 4);
     }
 
     @Override

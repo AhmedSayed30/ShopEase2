@@ -67,13 +67,13 @@ public class Order {
 
     public OrderItem addItem(Product product, int quantity){
         if (status != OrderStatus.PENDING){
-            throw new IllegalStateException("Items can only be changed while the order is PENDING. Current status: PAID");
+            throw new IllegalStateException("Items can only be changed while the order is PENDING. Current status: " + status.name());
         }
         if (product == null || quantity < 1 || quantity > 50){
             throw new IllegalArgumentException("Error in addition");
         }
         for (OrderItem item : items){
-            if (item.getProduct().getId().equals(product.getId())){
+            if (item.getProduct().getId().equalsIgnoreCase(product.getId())){
                 item.increaseQuantity(quantity);
                 return item;
             }
@@ -84,7 +84,10 @@ public class Order {
 
     public void removeItem(String productId){
         if (status != OrderStatus.PENDING){
-            throw new IllegalStateException("Items can only be changed while the order is PENDING. Current status: PAID");
+            throw new IllegalStateException("Items can only be changed while the order is PENDING. Current status: " + status.name());
+        }
+        if (items == null || items.isEmpty()){
+            throw new IllegalArgumentException("Error no order items");
         }
         for (OrderItem item : items){
             if (item.getProduct().getId().equalsIgnoreCase(productId)){
@@ -132,10 +135,10 @@ public class Order {
     }
 
     public void ship(){
-        if (helper(OrderStatus.PAID)){
+        if (helper(OrderStatus.SHIPPED)){
             status = OrderStatus.SHIPPED;
         }else {
-            throw new IllegalStateException("“Cannot move order " + orderId + " from " + status + " to SHIPPED.");
+            throw new IllegalStateException("“Cannot move order " + orderId + " from " + status.name() + " to SHIPPED.");
         }
     }
 
@@ -143,20 +146,20 @@ public class Order {
         if (helper(OrderStatus.DELIVERED)){
             status = OrderStatus.DELIVERED;
         }else {
-            throw new IllegalStateException("Cannot move order " + orderId + " from SHIPPED to DELIVERED.");
+            throw new IllegalStateException("Cannot move order " + orderId + " from " + status.name() + " to DELIVERED.");
         }
     }
 
     public double cancel(){
-        if (helper(OrderStatus.PENDING)){
+        if (status == OrderStatus.PENDING){
             status = OrderStatus.CANCELLED;
             return 0.0;
         }
-        if (helper(OrderStatus.PAID)){
+        if (status == OrderStatus.PAID){
             status = OrderStatus.CANCELLED;
             return calculateTotal();
         }
-        throw new IllegalStateException("Cannot move order " + orderId + " from SHIPPED to CANCELLED.");
+        throw new IllegalStateException("Cannot move order " + orderId + " from " + status.name() + " to CANCELLED.");
     }
 
     private boolean helper(OrderStatus next){

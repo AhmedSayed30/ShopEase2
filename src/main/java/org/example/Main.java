@@ -36,7 +36,7 @@ public class Main {
                     System.out.print("Enter order id: ");
                     var oId = in.nextLine();
                     System.out.print("Enter product id: ");
-                    var pId =  in.nextLine();
+                    var pId = in.nextLine();
                     System.out.print("Enter quantity: ");
                     var quantity = readInt();
                     addProductToOrder(oId, pId, quantity);
@@ -45,8 +45,8 @@ public class Main {
                     System.out.print("Enter order id: ");
                     var oId = in.nextLine();
                     System.out.print("Enter product id: ");
-                    var pId =  in.nextLine();
-                    removeProductFromOrder(oId,pId);
+                    var pId = in.nextLine();
+                    removeProductFromOrder(oId, pId);
                 }
                 case 5 -> {
                     System.out.print("Enter order id: ");
@@ -62,7 +62,7 @@ public class Main {
                             "3. Wallet\n");
                     System.out.print("Choose method: ");
                     var method = chooseMethod();
-                    payForOrder(oId,method);
+                    payForOrder(oId, method);
                 }
                 case 7 -> {
                     System.out.print("Enter order id: ");
@@ -96,9 +96,9 @@ public class Main {
 
     private void viewAllOrders() {
         try {
-            for (Order o : store.getOrders()){
-                System.out.println("id: " + o.getOrderId() + " customer name: " + o.getCustomerName() + " number of lines: " + store.getOrders().size() + " total: "
-                + o.getAmountPaid() + " status: " + o.getStatus().getLabel());
+            for (Order o : store.getOrders()) {
+                System.out.println("id: " + o.getOrderId() + " customer name: " + o.getCustomerName() + " number of lines: " + o.getItems().size() + " total: "
+                        + String.format("%.2f", o.calculateTotal()) + " status: " + o.getStatus().getLabel());
             }
         } catch (Exception e) {
             System.out.println(e.getMessage());
@@ -109,9 +109,9 @@ public class Main {
         try {
             var o = store.findOrder(oId);
             var refund = o.cancel();
-            if (refund > 0){
-                System.out.println(o.calculateTotal() + " fee not return: " + o.getPaymentFee());
-            }else {
+            if (refund > 0) {
+                System.out.println(refund + " fee not return: " + String.format("%.2f", o.getPaymentFee()));
+            } else {
                 System.out.println("no refund");
             }
         } catch (Exception e) {
@@ -122,9 +122,9 @@ public class Main {
     private void markOrderAsDelivered(String oId) {
         try {
             var o = store.findOrder(oId);
-            o.ship();
+            o.deliver();
             System.out.println("Order " + oId + " is now DELIVERED.");
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
     }
@@ -134,7 +134,7 @@ public class Main {
             var o = store.findOrder(oId);
             o.ship();
             System.out.println("Order " + oId + " is now SHIPPED.");
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
 
@@ -143,11 +143,13 @@ public class Main {
     private void payForOrder(String oId, PaymentMethod method) {
         try {
             var o = store.findOrder(oId);
-            System.out.println(o.calculateTotal());
-            if(o.pay(method)){
-                System.out.println("Method Name: " + o.getPaymentMethodName() + o.calculateTotal() + o.getPaymentFee() + o.getAmountPaid() + o.getStatus());
-            }else {
-                System.out.println("Payment declined by " + method.getName() + " . Order " + o.getOrderId() + "is still " + o.getStatus().getLabel());
+            System.out.println("Total: " + String.format("%.2f", o.calculateTotal()));
+            if (o.pay(method)) {
+                System.out.println("Method Name: " + o.getPaymentMethodName() + "   Total: " + String.format("%.2f", o.calculateTotal()) + "   Fee: " + String.format("%.2f", o.getPaymentFee()) +
+                        "   Total amount: " + String.format("%.2f", o.getAmountPaid()) +
+                        "   Status: " + o.getStatus().name());
+            } else {
+                System.out.println("Payment declined by " + method.getName() + " . Order " + o.getOrderId() + "is still " + o.getStatus().name());
             }
         } catch (Exception e) {
             System.out.println(e.getMessage());
@@ -159,11 +161,11 @@ public class Main {
         var choose = -1;
         do {
             choose = readInt();
-            switch (choose){
-                case 1 ->{
+            switch (choose) {
+                case 1 -> {
                     return new CashOnDelivery();
                 }
-                case 2 ->{
+                case 2 -> {
                     try {
                         System.out.print("Enter card holder name: ");
                         var holderName = in.nextLine();
@@ -171,20 +173,22 @@ public class Main {
                         var cardNumber = in.nextLine();
                         System.out.print("Enter available limit: ");
                         var limit = in.nextDouble();
-                        return new CardPayment(holderName,cardNumber,limit);
-                    }catch (Exception e){
+                        in.nextLine();
+                        return new CardPayment(holderName, cardNumber, limit);
+                    } catch (Exception e) {
                         System.out.println(e.getMessage());
                     }
 
                 }
-                case 3 ->{
+                case 3 -> {
                     try {
                         System.out.print("Enter phone number: ");
                         var phoneNumber = in.nextLine();
                         System.out.print("Enter balance: ");
                         var balance = in.nextDouble();
-                        return new WalletPayment(phoneNumber,balance);
-                    }catch (Exception e){
+                        in.nextLine();
+                        return new WalletPayment(phoneNumber, balance);
+                    } catch (Exception e) {
                         System.out.println(e.getMessage());
                     }
                 }
@@ -192,7 +196,7 @@ public class Main {
                     System.out.println("invalid payment method");
                 }
             }
-        }while (choose != 0);
+        } while (choose != 0);
         return null;
     }
 
@@ -200,12 +204,16 @@ public class Main {
         try {
             var o = store.findOrder(oId);
             System.out.println(o.getOrderId() + "   customer name: " + o.getCustomerName() + "  status" + o.getStatus().getLabel() + " .");
-            for (OrderItem item : o.getItems()){
-                System.out.println(item.getProduct().getName() + " " + item.getQuantity() + " " + o.getItems().size());
+            if (o.getItems().isEmpty()){
+                System.out.println("no items yet");
+                return;
             }
-            System.out.println(o.calculateTotal());
-            if (o.getStatus() == OrderStatus.PAID){
-                System.out.println("Payment method name: " + o.getPaymentMethodName() + " fee: " + o.getPaymentFee() + " amount charged: " + o.getAmountPaid());
+            for (OrderItem item : o.getItems()) {
+                System.out.println(item.getProduct().getName() + "  " + item.getQuantity() + "  " + item.getTotal());
+            }
+            System.out.printf("%.2f%n", o.calculateTotal());
+            if (o.getStatus() == OrderStatus.PAID) {
+                System.out.println("Payment method name: " + o.getPaymentMethodName() + " fee: " + String.format("%.2f", o.getPaymentFee()) + " amount charged: " + String.format("%.2f", o.getAmountPaid()));
             }
         } catch (Exception e) {
             System.out.println(e.getMessage());
@@ -217,7 +225,7 @@ public class Main {
             var p = store.findProduct(pId);
             var o = store.findOrder(oId);
             o.removeItem(pId);
-            System.out.println("Remove " + p.toString() + " from " + oId + " new total: " + o.calculateTotal());
+            System.out.println("Remove " + "product id: " + p.getId() + ", product name: " + p.getName()  + " from " + oId + " new total: " + String.format("%.2f", o.calculateTotal()));
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
@@ -226,8 +234,11 @@ public class Main {
     private void addProductToOrder(String orId, String pId, int quantity) {
         try {
             var p = store.findProduct(pId);
-            var o = store.findOrder(orId).addItem(p,quantity);
-            System.out.println(p.toString() + " addition quantity: " + quantity + " total quantity: " + o.getQuantity() + " total: " + o.getTotal());
+            var o = store.findOrder(orId).addItem(p, quantity);
+            System.out.println("Product id: " + p.getId() + "   Product name: " + p.getName() + "   Product price: " + p.getBasePrice() +
+                    "   product note: " + p.getPricingNote() + "    addition quantity: " + quantity +
+                    "   total quantity: " + o.getQuantity() +
+                    "   total: " + o.getTotal());
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
@@ -239,7 +250,7 @@ public class Main {
             Order order = store.createOrder(name);
             System.out.println(order.getOrderId() + " created for " + name + " . Status: " + order.getStatus());
 
-        }catch (IllegalArgumentException e){
+        } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
 
